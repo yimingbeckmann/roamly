@@ -1,0 +1,26 @@
+# dependencies
+node_modules
+.bun
+
+# next.js
+.next
+next-env.d.ts
+
+# env / secrets
+.env
+.env.local
+.env*.local
+
+# os
+.DS_Store
+
+# logs
+*.log
+
+# deployment artifacts (rebuild as needed)
+deploy/bundle
+deploy/*.zip
+deploy/cf/cf-original.json
+deploy/cf/cf-patched.json
+deploy/cf/etag.txt
+tsconfig.tsbuildinfo
