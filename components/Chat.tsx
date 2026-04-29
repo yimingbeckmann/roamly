@@ -20,8 +20,9 @@ function ChatInner() {
   const presetPrompt = searchParams.get("prompt");
   const autoSubmittedRef = useRef(false);
 
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   const { messages, input, handleInputChange, handleSubmit, status, setInput, error, append } = useChat({
-    api: "/api/chat",
+    api: `${basePath}/api/chat`,
   });
 
   useEffect(() => {
