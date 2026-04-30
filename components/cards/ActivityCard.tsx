@@ -10,6 +10,8 @@ const categoryStyle: Record<Activity["category"], { tag: string; bg: string }> =
   Nightlife: { tag: "text-fuchsia-300", bg: "bg-fuchsia-300/10 border-fuchsia-300/30" },
   Shopping: { tag: "text-sky-300", bg: "bg-sky-300/10 border-sky-300/30" },
   Wellness: { tag: "text-emerald-300", bg: "bg-emerald-300/10 border-emerald-300/30" },
+  Family: { tag: "text-rose-300", bg: "bg-rose-300/10 border-rose-300/30" },
+  Adventure: { tag: "text-orange-300", bg: "bg-orange-300/10 border-orange-300/30" },
   Unique: { tag: "text-sand", bg: "bg-sand/10 border-sand/25" },
 };
 

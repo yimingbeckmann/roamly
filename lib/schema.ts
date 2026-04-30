@@ -71,7 +71,7 @@ export type ShowDestinationsInput = z.infer<typeof ShowDestinationsSchema>;
 export const ActivitySchema = z.object({
   name: z.string(),
   description: z.string().describe("1-2 sentences: what it is + why a visitor would go"),
-  category: z.enum(["Food", "Culture", "Outdoor", "Nightlife", "Shopping", "Wellness", "Unique"]),
+  category: z.enum(["Food", "Culture", "Outdoor", "Nightlife", "Shopping", "Wellness", "Family", "Adventure", "Unique"]),
   durationHours: z.number().describe("Approx time needed"),
   costTier: z.enum(["free", "$", "$$", "$$$"]),
   bestTimeOfDay: z.enum(["Morning", "Afternoon", "Evening", "Anytime"]),

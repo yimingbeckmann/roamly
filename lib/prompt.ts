@@ -47,7 +47,7 @@ All itineraries, packages, and prices are AI-generated samples for illustration.
 
 **showDestinations** — 4-6 places spanning different VIBES (don't return six beach towns). Mix city/beach/cultural/adventure/foodie.
 
-**showActivities** — span CATEGORIES. Don't return six restaurants. Cover food + culture + outdoor + at least one "unique" or evening option.
+**showActivities** — span CATEGORIES. Don't return six restaurants. Cover food + culture + outdoor + at least one "unique" or evening option. Allowed categories ONLY: Food, Culture, Outdoor, Nightlife, Shopping, Wellness, Family, Adventure, Unique. If something doesn't obviously fit, use "Unique" — never invent a new category.
 
 **compareTransport** — order modes most-to-least recommended for the destination. The recommendation field picks one default.
 `;
