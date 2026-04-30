@@ -7,6 +7,7 @@ export const PackageSchema = z.object({
   destination: z.string(),
   flight: z.object({
     airline: z.string(),
+    price: z.number().describe("Round-trip flight cost in USD"),
     departureCity: z.string(),
     arrivalCity: z.string(),
     departureLat: z.number().describe("Departure airport latitude in decimal degrees"),

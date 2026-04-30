@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import type { Package } from "@/lib/schema";
 import { RouteGlobe } from "./RouteGlobe";
 
@@ -25,6 +28,30 @@ const variantStyle: Record<
   },
 };
 
+const imageCache: Record<string, string | null> = {};
+const imagePromises: Record<string, Promise<string | null>> = {};
+
+function fetchImage(query: string, type: string): Promise<string | null> {
+  const cacheKey = `${type}:${query}`;
+  if (cacheKey in imageCache) return Promise.resolve(imageCache[cacheKey]);
+  if (!imagePromises[cacheKey]) {
+    imagePromises[cacheKey] = fetch(`/api/images?query=${encodeURIComponent(query)}&type=${type}`)
+      .then((r) => r.json())
+      .then((d) => { imageCache[cacheKey] = d.url ?? null; return imageCache[cacheKey]; })
+      .catch(() => { imageCache[cacheKey] = null; return null; });
+  }
+  return imagePromises[cacheKey];
+}
+
+function useImage(query: string, type: "destination" | "hotel" | "hotel-banner" = "destination") {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!query) return;
+    fetchImage(query, type).then(setUrl);
+  }, [query, type]);
+  return url;
+}
+
 export function PackageCard({ pkg }: { pkg: Package }) {
   const v = variantStyle[pkg.label];
   const hours = Math.floor(pkg.flight.durationHours);
@@ -32,57 +59,106 @@ export function PackageCard({ pkg }: { pkg: Package }) {
   const stopsLabel =
     pkg.flight.stops === 0 ? "Nonstop" : `${pkg.flight.stops} stop${pkg.flight.stops > 1 ? "s" : ""}`;
 
+  const destinationImg = useImage(`${pkg.hotel.name} ${pkg.destination}`, "hotel-banner");
+  const hotelImg = useImage(`${pkg.hotel.name} ${pkg.destination}`, "hotel");
+
   return (
     <div
-      className={`relative rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-5 ring-1 ${v.ring} transition hover:translate-y-[-2px] hover:shadow-xl hover:shadow-black/30 flex flex-col gap-4 overflow-hidden`}
+      className={`relative rounded-2xl border border-[var(--card-border)] bg-[var(--card)] ring-1 ${v.ring} transition hover:translate-y-[-2px] hover:shadow-xl hover:shadow-black/30 flex flex-col overflow-hidden`}
     >
-      <div className={`absolute inset-x-5 top-0 h-px ${v.topBar} opacity-70`} aria-hidden />
-      <div className="flex items-start justify-between gap-2">
-        <span
-          className={`text-[10px] uppercase tracking-[0.14em] px-2 py-1 rounded-md border ${v.tagBg} ${v.tag} font-medium whitespace-nowrap`}
-        >
-          {pkg.label}
-        </span>
-        <div className="text-right shrink-0">
-          <div className="text-xl font-semibold tabular-nums leading-none">${pkg.totalPrice.toLocaleString()}</div>
-          <div className="text-[11px] text-[var(--muted)] mt-1">total</div>
-        </div>
-      </div>
+      <div className={`absolute inset-x-0 top-0 h-px ${v.topBar} opacity-70 z-10`} aria-hidden />
 
-      <div>
-        <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-1">Flight</div>
-        <div className="text-sm font-medium">{pkg.flight.airline}</div>
-        <div className="text-xs text-[var(--muted)] mt-0.5">
-          {pkg.flight.departureCity} → {pkg.flight.arrivalCity}
-        </div>
-        <div className="text-xs text-[var(--muted)] mt-1 flex gap-3">
-          <span>{hours}h {mins > 0 ? `${mins}m` : ""}</span>
-          <span>·</span>
-          <span>{stopsLabel}</span>
-        </div>
-      </div>
-
-      <div>
-        <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-1">Hotel</div>
-        <div className="text-sm font-medium">{pkg.hotel.name}</div>
-        <div className="text-xs text-[var(--muted)] mt-0.5">{pkg.hotel.neighborhood}</div>
-        <div className="text-xs text-[var(--muted)] mt-1 flex gap-3 tabular-nums">
-          <span>
-            {"★".repeat(Math.round(pkg.hotel.rating))}
-            <span className="text-[var(--muted)]/50">{"★".repeat(5 - Math.round(pkg.hotel.rating))}</span>
+      {/* Destination hero image */}
+      <div className="relative w-full h-36 bg-[var(--card-border)] shrink-0">
+        {destinationImg ? (
+          <img
+            src={destinationImg}
+            alt={pkg.destination}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-[var(--card-border)] to-transparent animate-pulse" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--card)] via-[var(--card)]/20 to-transparent" />
+        <div className="absolute bottom-2 left-3 right-3 flex items-end justify-between">
+          <span
+            className={`text-[10px] uppercase tracking-[0.14em] px-2 py-1 rounded-md border ${v.tagBg} ${v.tag} font-medium whitespace-nowrap backdrop-blur-sm`}
+          >
+            {pkg.label}
           </span>
-          <span>·</span>
-          <span>{pkg.hotel.nights} nights</span>
-          <span>·</span>
-          <span>${pkg.hotel.pricePerNight}/night</span>
+          <div className="text-right">
+            <div className="text-xl font-semibold tabular-nums leading-none drop-shadow">${pkg.totalPrice.toLocaleString()}</div>
+            <div className="text-[11px] text-[var(--muted)] leading-none mt-0.5">total</div>
+          </div>
         </div>
       </div>
 
-      <div className="text-xs leading-relaxed text-[var(--fg)]/85 border-t border-[var(--card-border)] pt-3">
-        {pkg.tradeoff}
-      </div>
+      <div className="flex flex-col gap-4 p-5">
+        {/* Flight */}
+        <a
+          href={`https://www.google.com/travel/flights?q=flights+from+${encodeURIComponent(pkg.flight.departureCity)}+to+${encodeURIComponent(pkg.flight.arrivalCity)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block group"
+        >
+          <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-1">Flight ↗</div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-sm font-medium group-hover:text-lagoon transition-colors">{pkg.flight.airline}</div>
+            {pkg.flight.price && <div className="text-sm font-semibold tabular-nums">${pkg.flight.price.toLocaleString()}</div>}
+          </div>
+          <div className="text-xs text-[var(--muted)] mt-0.5">
+            {pkg.flight.departureCity} → {pkg.flight.arrivalCity}
+          </div>
+          <div className="text-xs text-[var(--muted)] mt-1 flex gap-3">
+            <span>{hours}h {mins > 0 ? `${mins}m` : ""}</span>
+            <span>·</span>
+            <span>{stopsLabel}</span>
+          </div>
+        </a>
 
-      <div className="text-[10px] text-[var(--muted)]/70 mt-auto">Sample itinerary — prices illustrative</div>
+        {/* Hotel */}
+        <div>
+          <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-1">Hotel</div>
+          <a
+            href={`https://www.google.com/search?q=${encodeURIComponent(pkg.hotel.name + " " + pkg.destination)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex gap-3 items-start group"
+          >
+          <div className="relative w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-[var(--card-border)]">
+              {hotelImg ? (
+                <img
+                  src={hotelImg}
+                  alt={pkg.hotel.name}
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              ) : (
+                <div className="absolute inset-0 animate-pulse bg-[var(--card-border)]" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-medium leading-snug group-hover:text-lagoon transition-colors">{pkg.hotel.name} ↗</div>
+              <div className="text-xs text-[var(--muted)] mt-0.5">{pkg.hotel.neighborhood}</div>
+              <div className="text-xs text-[var(--muted)] mt-1 flex gap-2 tabular-nums flex-wrap">
+                <span>
+                  {"★".repeat(Math.round(pkg.hotel.rating))}
+                  <span className="text-[var(--muted)]/50">{"★".repeat(5 - Math.round(pkg.hotel.rating))}</span>
+                </span>
+                <span>·</span>
+                <span>{pkg.hotel.nights} nights</span>
+                <span>·</span>
+                <span>${pkg.hotel.pricePerNight}/night</span>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <div className="text-xs leading-relaxed text-[var(--fg)]/85 border-t border-[var(--card-border)] pt-3">
+          {pkg.tradeoff}
+        </div>
+
+        <div className="text-[10px] text-[var(--muted)]/70 mt-auto">Sample itinerary — prices illustrative</div>
+      </div>
     </div>
   );
 }

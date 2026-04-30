@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
   assetPrefix: process.env.NEXT_PUBLIC_BASE_PATH ?? undefined,
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+    ],
+  },
 };
 
 // Surface the constant for the deploy script.
