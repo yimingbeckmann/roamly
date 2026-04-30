@@ -71,6 +71,33 @@ function useRating(query: string) {
   return data;
 }
 
+function FlightLeg({
+  from, to, departs, arrives, duration, stops,
+}: {
+  from: string; to: string; departs: string; arrives: string;
+  duration?: number; stops?: number;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0 flex-1">
+        <div className="text-xs font-medium text-[var(--fg)]/90 truncate">
+          {from} → {to}
+        </div>
+        <div className="text-[11px] text-[var(--muted)]/80 mt-0.5 tabular-nums">
+          {departs}
+        </div>
+        <div className="text-[11px] text-[var(--muted)]/80 tabular-nums">
+          {arrives}
+        </div>
+      </div>
+      <div className="text-right shrink-0 text-[11px] text-[var(--muted)] tabular-nums leading-snug">
+        {duration != null && <div>{formatDuration(duration)}</div>}
+        {stops != null && <div>{stopsText(stops)}</div>}
+      </div>
+    </div>
+  );
+}
+
 function formatDuration(h: number) {
   const hrs = Math.floor(h);
   const mins = Math.round((h - hrs) * 60);
@@ -138,43 +165,27 @@ export function PackageCard({ pkg }: { pkg: Package }) {
           <div className="text-sm font-medium group-hover:text-lagoon transition-colors mb-2">{pkg.flight.airline}</div>
 
           {/* Outbound */}
-          <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-            <span className="font-medium text-[var(--fg)]/80">{pkg.flight.departureCity}</span>
-            <span>→</span>
-            <span className="font-medium text-[var(--fg)]/80">{pkg.flight.arrivalCity}</span>
-            <span>·</span>
-            <span>{formatDuration(pkg.flight.durationHours)}</span>
-            <span>·</span>
-            <span>{stopsText(pkg.flight.stops)}</span>
-          </div>
-          <div className="text-[11px] text-[var(--muted)]/70 mt-0.5">
-            {pkg.flight.departureTime} → {pkg.flight.arrivalTime}
-          </div>
+          <FlightLeg
+            from={pkg.flight.departureCity}
+            to={pkg.flight.arrivalCity}
+            departs={pkg.flight.departureTime}
+            arrives={pkg.flight.arrivalTime}
+            duration={pkg.flight.durationHours}
+            stops={pkg.flight.stops}
+          />
 
           {/* Return */}
-          {pkg.flight.returnDepartureTime && (
+          {pkg.flight.returnDepartureTime && pkg.flight.returnArrivalTime && (
             <>
               <div className="border-t border-[var(--card-border)] my-2" />
-              <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                <span className="font-medium text-[var(--fg)]/80">{pkg.flight.arrivalCity}</span>
-                <span>→</span>
-                <span className="font-medium text-[var(--fg)]/80">{pkg.flight.departureCity}</span>
-                {pkg.flight.returnDurationHours != null && (
-                  <>
-                    <span>·</span>
-                    <span>{formatDuration(pkg.flight.returnDurationHours)}</span>
-                  </>
-                )}
-                {pkg.flight.returnStops != null && (
-                  <>
-                    <span>·</span>
-                    <span>{stopsText(pkg.flight.returnStops)}</span>
-                  </>
-                )}
-              </div>
-              <div className="text-[11px] text-[var(--muted)]/70 mt-0.5">
-                {pkg.flight.returnDepartureTime} → {pkg.flight.returnArrivalTime}
-              </div>
+              <FlightLeg
+                from={pkg.flight.arrivalCity}
+                to={pkg.flight.departureCity}
+                departs={pkg.flight.returnDepartureTime}
+                arrives={pkg.flight.returnArrivalTime}
+                duration={pkg.flight.returnDurationHours}
+                stops={pkg.flight.returnStops}
+              />
             </>
           )}
         </a>
