@@ -70,7 +70,7 @@ export async function POST(req: Request) {
         }),
       }),
     },
-    maxSteps: 4,
+    maxSteps: 2,
   });
 
   return result.toDataStreamResponse({
