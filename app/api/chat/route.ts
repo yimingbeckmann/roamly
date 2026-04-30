@@ -20,26 +20,57 @@ export async function POST(req: Request) {
     messages,
     tools: {
       showPackages: tool({
-        description: "Display 3 flight+hotel bundles (Best Overall, Cheapest, Fastest) as cards. Use when destination + dates/budget are known.",
+        description:
+          "Display 3 flight+hotel bundles (Best Overall, Cheapest, Fastest) as cards. Use when destination + dates/budget are known.",
         parameters: ShowPackagesSchema,
+        execute: async (args) => ({
+          rendered: "showPackages",
+          count: args.packages.length,
+          labels: args.packages.map((p) => p.label),
+        }),
       }),
       showDestinations: tool({
-        description: "Display 4-6 destination cards with image, vibe, pros/cons. Use when the user is undecided about where to go.",
+        description:
+          "Display 4-6 destination cards with image, vibe, pros/cons. Use when the user is undecided about where to go.",
         parameters: ShowDestinationsSchema,
+        execute: async (args) => ({
+          rendered: "showDestinations",
+          count: args.destinations.length,
+          names: args.destinations.map((d) => d.name),
+        }),
       }),
       showActivities: tool({
-        description: "Display 6-9 things-to-do cards with category, duration, and cost. Use after destination is locked, when user wants to know what to do.",
+        description:
+          "Display 6-9 things-to-do cards with category, duration, and cost. Use after destination is locked, when user wants to know what to do.",
         parameters: ShowActivitiesSchema,
+        execute: async (args) => ({
+          rendered: "showActivities",
+          destination: args.destination,
+          count: args.activities.length,
+        }),
       }),
       buildItinerary: tool({
-        description: "Display a day-by-day itinerary timeline. Use when user wants a structured plan for their trip.",
+        description:
+          "Display a day-by-day itinerary timeline. Use when user wants a structured plan for their trip.",
         parameters: BuildItinerarySchema,
+        execute: async (args) => ({
+          rendered: "buildItinerary",
+          destination: args.destination,
+          totalDays: args.totalDays,
+        }),
       }),
       compareTransport: tool({
-        description: "Display a comparison of transport modes (walking / transit / Uber / rental / etc) with avg daily cost, pros/cons, and a default recommendation. Use when user asks how to get around the destination.",
+        description:
+          "Display a comparison of transport modes (walking / transit / Uber / rental / etc) with avg daily cost, pros/cons, and a default recommendation. Use when user asks how to get around the destination.",
         parameters: CompareTransportSchema,
+        execute: async (args) => ({
+          rendered: "compareTransport",
+          destination: args.destination,
+          modes: args.modes.map((m) => m.mode),
+        }),
       }),
     },
+    maxSteps: 4,
   });
 
   return result.toDataStreamResponse({
