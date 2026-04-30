@@ -67,6 +67,18 @@ function fetchImage(query: string, type: string): Promise<string | null> {
   return imagePromises[cacheKey];
 }
 
+function useRating(query: string) {
+  const [data, setData] = useState<{ rating: number | null; count: number | null }>({ rating: null, count: null });
+  useEffect(() => {
+    if (!query) return;
+    fetch(`/api/rating?query=${encodeURIComponent(query)}`)
+      .then((r) => r.json())
+      .then((d) => setData({ rating: d.rating ?? null, count: d.count ?? null }))
+      .catch(() => null);
+  }, [query]);
+  return data;
+}
+
 function useImage(query: string, type: "destination" | "hotel" | "hotel-banner" = "destination") {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -85,6 +97,7 @@ export function PackageCard({ pkg }: { pkg: Package }) {
 
   const destinationImg = useImage(`${pkg.hotel.name} ${pkg.destination}`, "hotel-banner");
   const hotelImg = useImage(`${pkg.hotel.name} ${pkg.destination}`, "hotel");
+  const { rating, count } = useRating(`${pkg.hotel.name} ${pkg.destination}`);
 
   return (
     <div
@@ -120,7 +133,7 @@ export function PackageCard({ pkg }: { pkg: Package }) {
       <div className="flex flex-col gap-4 p-5">
         {/* Flight */}
         <a
-          href={`https://www.google.com/travel/flights?q=flights+from+${encodeURIComponent(pkg.flight.departureCity)}+to+${encodeURIComponent(pkg.flight.arrivalCity)}`}
+          href={`https://www.google.com/travel/flights?q=flights+from+${encodeURIComponent(pkg.flight.departureCity)}+to+${encodeURIComponent(pkg.flight.arrivalCity)}+on+${encodeURIComponent(parseTripDate(pkg.flight.departureTime, 7))}`}
           target="_blank"
           rel="noopener noreferrer"
           className="block group"
@@ -163,11 +176,19 @@ export function PackageCard({ pkg }: { pkg: Package }) {
             <div className="min-w-0">
               <div className="text-sm font-medium leading-snug group-hover:text-lagoon transition-colors">{pkg.hotel.name} ↗</div>
               <div className="text-xs text-[var(--muted)] mt-0.5">{pkg.hotel.neighborhood}</div>
-              <div className="text-xs text-[var(--muted)] mt-1 flex gap-2 tabular-nums flex-wrap">
-                <span>
-                  {"★".repeat(Math.round(pkg.hotel.rating))}
-                  <span className="text-[var(--muted)]/50">{"★".repeat(5 - Math.round(pkg.hotel.rating))}</span>
-                </span>
+              <div className="text-xs text-[var(--muted)] mt-1 flex gap-2 tabular-nums flex-wrap items-center">
+                {rating ? (
+                  <>
+                    <span className="text-[#EF9F27]">{"★".repeat(Math.round(rating))}<span className="text-[var(--muted)]/50">{"★".repeat(5 - Math.round(rating))}</span></span>
+                    <span className="font-medium text-[var(--fg)]/80">{rating.toFixed(1)}</span>
+                    <span className="text-[var(--muted)]/60">({count?.toLocaleString()})</span>
+                  </>
+                ) : (
+                  <span>
+                    {"★".repeat(Math.round(pkg.hotel.rating))}
+                    <span className="text-[var(--muted)]/50">{"★".repeat(5 - Math.round(pkg.hotel.rating))}</span>
+                  </span>
+                )}
                 <span>·</span>
                 <span>{pkg.hotel.nights} nights</span>
                 <span>·</span>
