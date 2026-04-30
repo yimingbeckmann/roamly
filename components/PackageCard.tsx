@@ -155,6 +155,24 @@ export function PackageCard({ pkg }: { pkg: Package }) {
           </a>
         </div>
 
+        {/* Car Rental */}
+        {pkg.carRental && (
+          <a
+            href={`https://www.google.com/travel/cars?q=car+rental+${encodeURIComponent(pkg.destination)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block group"
+          >
+            <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-1">Car Rental ↗</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-sm font-medium group-hover:text-lagoon transition-colors">{pkg.carRental.company}</div>
+              <div className="text-sm font-semibold tabular-nums">${pkg.carRental.totalCost.toLocaleString()}</div>
+            </div>
+            <div className="text-xs text-[var(--muted)] mt-0.5">{pkg.carRental.carType}</div>
+            <div className="text-xs text-[var(--muted)] mt-1">${pkg.carRental.pricePerDay}/day</div>
+          </a>
+        )}
+
         <div className="text-xs leading-relaxed text-[var(--fg)]/85 border-t border-[var(--card-border)] pt-3">
           {pkg.tradeoff}
         </div>

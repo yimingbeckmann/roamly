@@ -30,6 +30,12 @@ export const PackageSchema = z.object({
     pricePerNight: z.number(),
     neighborhood: z.string(),
   }),
+  carRental: z.object({
+    company: z.string().describe("e.g. Hertz, Enterprise, Budget"),
+    carType: z.string().describe("e.g. Economy, Midsize, SUV, Convertible"),
+    pricePerDay: z.number(),
+    totalCost: z.number().describe("Total rental cost for the trip duration"),
+  }),
   tradeoff: z.string().describe("One concise line on why this option vs the others"),
 });
 export type Package = z.infer<typeof PackageSchema>;
