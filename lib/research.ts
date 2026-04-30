@@ -29,7 +29,7 @@ export async function liveResearch(question: string, context?: string): Promise<
 
   try {
     const result = await generateText({
-      model: google("gemini-2.0-flash", { useSearchGrounding: true }),
+      model: google("gemini-2.5-flash", { useSearchGrounding: true }),
       system: SYSTEM,
       prompt,
     });
