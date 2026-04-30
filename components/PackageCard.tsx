@@ -31,11 +31,13 @@ const variantStyle: Record<
 const imageCache: Record<string, string | null> = {};
 const imagePromises: Record<string, Promise<string | null>> = {};
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 function fetchImage(query: string, type: string): Promise<string | null> {
   const cacheKey = `${type}:${query}`;
   if (cacheKey in imageCache) return Promise.resolve(imageCache[cacheKey]);
   if (!imagePromises[cacheKey]) {
-    imagePromises[cacheKey] = fetch(`/api/images?query=${encodeURIComponent(query)}&type=${type}`)
+    imagePromises[cacheKey] = fetch(`${BASE_PATH}/api/images?query=${encodeURIComponent(query)}&type=${type}`)
       .then((r) => r.json())
       .then((d) => { imageCache[cacheKey] = d.url ?? null; return imageCache[cacheKey]; })
       .catch(() => { imageCache[cacheKey] = null; return null; });

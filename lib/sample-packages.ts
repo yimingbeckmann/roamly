@@ -8,6 +8,7 @@ export const sampleHeroPackages: Package[] = [
     destination: "Tokyo, Japan",
     flight: {
       airline: "ANA",
+      price: 455,
       departureCity: "SFO",
       arrivalCity: "HND",
       departureLat: 37.62,
@@ -35,6 +36,7 @@ export const sampleHeroPackages: Package[] = [
     destination: "Tokyo, Japan",
     flight: {
       airline: "Korean Air",
+      price: 480,
       departureCity: "SFO",
       arrivalCity: "NRT",
       departureLat: 37.62,
@@ -62,6 +64,7 @@ export const sampleHeroPackages: Package[] = [
     destination: "Tokyo, Japan",
     flight: {
       airline: "JAL",
+      price: 415,
       departureCity: "SFO",
       arrivalCity: "HND",
       departureLat: 37.62,
