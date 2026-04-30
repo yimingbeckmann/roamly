@@ -7,12 +7,25 @@ import Link from "next/link";
 import { MessageBubble } from "./MessageBubble";
 import { PackageRow } from "./PackageCard";
 import { Logo } from "./Logo";
-import type { ShowPackagesInput } from "@/lib/schema";
+import { DestinationGrid } from "./cards/DestinationCard";
+import { ActivityGrid } from "./cards/ActivityCard";
+import { ItineraryView } from "./cards/ItineraryCard";
+import { TransportComparison } from "./cards/TransportCard";
+import type {
+  ShowPackagesInput,
+  ShowDestinationsInput,
+  ShowActivitiesInput,
+  BuildItineraryInput,
+  CompareTransportInput,
+  Destination,
+  Activity,
+} from "@/lib/schema";
 
 const EXAMPLES = [
-  "Tokyo June 10-15, budget $1200, prefer nonstop",
-  "Beach trip from NYC, 4 days, around $900",
-  "Cheap weekend in Lisbon from London",
+  "Somewhere warm in March, ~$1500",
+  "Tokyo June 10-15, $1200, prefer nonstop",
+  "What can I do in Lisbon for 4 days?",
+  "Best way to get around Bangkok",
 ];
 
 function ChatInner() {
@@ -35,6 +48,20 @@ function ChatInner() {
   const isLoading = status === "submitted" || status === "streaming";
   const showEmpty = messages.length === 0 && !isLoading;
 
+  const pickDestination = (d: Destination) => {
+    append({
+      role: "user",
+      content: `Let's go with ${d.name}. Show me flight + hotel packages and a day-by-day itinerary.`,
+    });
+  };
+
+  const addActivity = (a: Activity) => {
+    append({
+      role: "user",
+      content: `Add "${a.name}" to my plan.`,
+    });
+  };
+
   return (
     <div className="flex flex-col h-[100dvh]">
       <header className="border-b border-[var(--card-border)] px-4 md:px-6 py-3.5 bg-[var(--bg)]/80 backdrop-blur-md">
@@ -54,7 +81,7 @@ function ChatInner() {
                 Where to next?
               </h1>
               <p className="text-sm text-[var(--muted)] mb-8 max-w-md">
-                Tell me a destination, dates, or budget. I&apos;ll surface three real decisions, not a list of options.
+                Tell me a destination, dates, budget — or just a vibe. I&apos;ll surface real decisions, not endless lists.
               </p>
               <div className="flex flex-wrap gap-2 justify-center max-w-2xl">
                 {EXAMPLES.map((ex) => (
@@ -84,16 +111,51 @@ function ChatInner() {
                         </MessageBubble>
                       );
                     }
-                    if (part.type === "tool-invocation" && part.toolInvocation.toolName === "showPackages") {
-                      const args = part.toolInvocation.args as Partial<ShowPackagesInput> | undefined;
-                      if (args?.packages && args.packages.length > 0) {
-                        return <PackageRow key={idx} packages={args.packages as ShowPackagesInput["packages"]} />;
+                    if (part.type === "tool-invocation") {
+                      const inv = part.toolInvocation;
+                      const args = inv.args as Record<string, unknown> | undefined;
+
+                      if (inv.toolName === "showPackages") {
+                        const a = args as Partial<ShowPackagesInput> | undefined;
+                        if (a?.packages && a.packages.length > 0) {
+                          return <PackageRow key={idx} packages={a.packages as ShowPackagesInput["packages"]} />;
+                        }
+                        return <ToolPlaceholder key={idx} label="Composing packages…" />;
                       }
-                      return (
-                        <div key={idx} className="text-xs text-[var(--muted)] my-2 italic">
-                          Composing options…
-                        </div>
-                      );
+
+                      if (inv.toolName === "showDestinations") {
+                        const a = args as Partial<ShowDestinationsInput> | undefined;
+                        if (a?.destinations && a.destinations.length > 0) {
+                          return <DestinationGrid key={idx} data={a as ShowDestinationsInput} onPick={pickDestination} />;
+                        }
+                        return <ToolPlaceholder key={idx} label="Picking destinations…" />;
+                      }
+
+                      if (inv.toolName === "showActivities") {
+                        const a = args as Partial<ShowActivitiesInput> | undefined;
+                        if (a?.activities && a.activities.length > 0 && a.destination) {
+                          return <ActivityGrid key={idx} data={a as ShowActivitiesInput} onAdd={addActivity} />;
+                        }
+                        return <ToolPlaceholder key={idx} label="Finding things to do…" />;
+                      }
+
+                      if (inv.toolName === "buildItinerary") {
+                        const a = args as Partial<BuildItineraryInput> | undefined;
+                        if (a?.days && a.days.length > 0 && a.destination) {
+                          return <ItineraryView key={idx} data={a as BuildItineraryInput} />;
+                        }
+                        return <ToolPlaceholder key={idx} label="Building your itinerary…" />;
+                      }
+
+                      if (inv.toolName === "compareTransport") {
+                        const a = args as Partial<CompareTransportInput> | undefined;
+                        if (a?.modes && a.modes.length > 0 && a.destination) {
+                          return <TransportComparison key={idx} data={a as CompareTransportInput} />;
+                        }
+                        return <ToolPlaceholder key={idx} label="Comparing transport…" />;
+                      }
+
+                      return null;
                     }
                     return null;
                   })}
@@ -126,7 +188,7 @@ function ChatInner() {
           <input
             value={input}
             onChange={handleInputChange}
-            placeholder="Where to? (destination, dates, budget)"
+            placeholder="Where to? Or just a vibe…"
             className="flex-1 bg-[var(--card)] border border-[var(--card-border)] rounded-xl px-4 py-3 text-sm placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--fg)]/30"
             disabled={isLoading}
           />
@@ -141,6 +203,10 @@ function ChatInner() {
       </form>
     </div>
   );
+}
+
+function ToolPlaceholder({ label }: { label: string }) {
+  return <div className="text-xs text-[var(--muted)] my-2 italic px-1">{label}</div>;
 }
 
 export function Chat() {

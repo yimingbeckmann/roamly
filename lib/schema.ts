@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// =============================================================
+// showPackages — flight + hotel bundles (existing)
+// =============================================================
+
 export const PackageSchema = z.object({
   label: z.enum(["Best Overall", "Cheapest", "Fastest"]),
   totalPrice: z.number().describe("Total trip cost in USD, flight + hotel"),
@@ -28,11 +32,107 @@ export const PackageSchema = z.object({
   }),
   tradeoff: z.string().describe("One concise line on why this option vs the others"),
 });
-
 export type Package = z.infer<typeof PackageSchema>;
 
 export const ShowPackagesSchema = z.object({
   packages: z.array(PackageSchema).length(3).describe("Exactly 3 packages: Best Overall, Cheapest, Fastest"),
 });
-
 export type ShowPackagesInput = z.infer<typeof ShowPackagesSchema>;
+
+// =============================================================
+// showDestinations — when user doesn't know where to go
+// =============================================================
+
+export const DestinationSchema = z.object({
+  name: z.string().describe("e.g. 'Lisbon, Portugal'"),
+  vibe: z.string().describe("Short tag, e.g. 'Beach + Cultural', 'City Break', 'Adventure', 'Foodie'"),
+  hookLine: z.string().describe("One sentence — why this place fits the user's stated vibe"),
+  pros: z.array(z.string()).min(2).max(4).describe("3-4 short pros (e.g. 'Cheap eats', 'Walkable')"),
+  cons: z.array(z.string()).min(1).max(2).describe("1-2 honest cons"),
+  bestMonths: z.string().describe("e.g. 'April-June, September'"),
+  estimatedBudgetMinUsd: z.number().describe("Low end of total trip budget (USD) for ~5 days, 1 person"),
+  estimatedBudgetMaxUsd: z.number().describe("High end of total trip budget (USD) for ~5 days, 1 person"),
+  imageQuery: z.string().describe("Wikipedia-friendly query for hero image, e.g. 'Lisbon Portugal'"),
+  lat: z.number(),
+  lng: z.number(),
+});
+export type Destination = z.infer<typeof DestinationSchema>;
+
+export const ShowDestinationsSchema = z.object({
+  intro: z.string().describe("One-line framing of the picks"),
+  destinations: z.array(DestinationSchema).min(4).max(6).describe("4-6 distinct destinations spanning different vibes"),
+});
+export type ShowDestinationsInput = z.infer<typeof ShowDestinationsSchema>;
+
+// =============================================================
+// showActivities — what to do at the destination
+// =============================================================
+
+export const ActivitySchema = z.object({
+  name: z.string(),
+  description: z.string().describe("1-2 sentences: what it is + why a visitor would go"),
+  category: z.enum(["Food", "Culture", "Outdoor", "Nightlife", "Shopping", "Wellness", "Unique"]),
+  durationHours: z.number().describe("Approx time needed"),
+  costTier: z.enum(["free", "$", "$$", "$$$"]),
+  bestTimeOfDay: z.enum(["Morning", "Afternoon", "Evening", "Anytime"]),
+  neighborhood: z.string().optional(),
+  imageQuery: z.string().describe("Image search query"),
+});
+export type Activity = z.infer<typeof ActivitySchema>;
+
+export const ShowActivitiesSchema = z.object({
+  destination: z.string(),
+  activities: z.array(ActivitySchema).min(6).max(9).describe("6-9 distinct activities across categories"),
+});
+export type ShowActivitiesInput = z.infer<typeof ShowActivitiesSchema>;
+
+// =============================================================
+// buildItinerary — day-by-day plan
+// =============================================================
+
+export const ItineraryBlockSchema = z.object({
+  title: z.string(),
+  description: z.string().describe("1-2 sentences"),
+  durationHours: z.number().optional(),
+  tip: z.string().optional().describe("Optional traveler tip — 1 line"),
+});
+export type ItineraryBlock = z.infer<typeof ItineraryBlockSchema>;
+
+export const ItineraryDaySchema = z.object({
+  dayNumber: z.number().int().min(1),
+  date: z.string().optional().describe("e.g. 'Jun 10, Mon'"),
+  theme: z.string().describe("Short day theme, e.g. 'Cultural intro' or 'Beach day'"),
+  morning: ItineraryBlockSchema.optional(),
+  afternoon: ItineraryBlockSchema.optional(),
+  evening: ItineraryBlockSchema.optional(),
+});
+export type ItineraryDay = z.infer<typeof ItineraryDaySchema>;
+
+export const BuildItinerarySchema = z.object({
+  destination: z.string(),
+  totalDays: z.number().int().min(1).max(14),
+  summary: z.string().describe("1-line trip overview"),
+  days: z.array(ItineraryDaySchema),
+});
+export type BuildItineraryInput = z.infer<typeof BuildItinerarySchema>;
+
+// =============================================================
+// compareTransport — getting around the destination
+// =============================================================
+
+export const TransportModeSchema = z.object({
+  mode: z.enum(["Walking", "Public Transit", "Taxi", "Uber/Lyft", "Rental Car", "Bike Share", "Train", "Subway", "Tram", "Scooter"]),
+  avgCostPerDayUsd: z.number().describe("Average daily spend in USD if you rely mainly on this mode"),
+  costPerShortTripUsd: z.number().optional().describe("Typical cost for one 15-20 min trip"),
+  pros: z.array(z.string()).min(1).max(3),
+  cons: z.array(z.string()).min(1).max(3),
+  bestFor: z.string().describe("One line: when to default to this"),
+});
+export type TransportMode = z.infer<typeof TransportModeSchema>;
+
+export const CompareTransportSchema = z.object({
+  destination: z.string(),
+  modes: z.array(TransportModeSchema).min(3).max(6).describe("3-6 transport modes ordered most-to-least recommended"),
+  recommendation: z.string().describe("1-line: which mode to default to and why"),
+});
+export type CompareTransportInput = z.infer<typeof CompareTransportSchema>;

@@ -1,0 +1,75 @@
+"use client";
+
+import type { CompareTransportInput, TransportMode } from "@/lib/schema";
+
+const MODE_ICON: Record<TransportMode["mode"], string> = {
+  Walking: "🚶",
+  "Public Transit": "🚌",
+  Subway: "🚇",
+  Tram: "🚊",
+  Train: "🚆",
+  Taxi: "🚖",
+  "Uber/Lyft": "🚗",
+  "Rental Car": "🚙",
+  "Bike Share": "🚲",
+  Scooter: "🛴",
+};
+
+function ModeRow({ mode: m }: { mode: TransportMode }) {
+  return (
+    <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 flex flex-col gap-3 hover:border-lagoon/40 transition-colors">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xl leading-none">{MODE_ICON[m.mode] ?? "🚗"}</span>
+          <span className="text-sm font-semibold tracking-tight">{m.mode}</span>
+        </div>
+        <div className="text-right">
+          <div className="text-base font-semibold tabular-nums leading-none">${m.avgCostPerDayUsd}</div>
+          <div className="text-[10px] text-[var(--muted)] mt-0.5">/ day</div>
+        </div>
+      </div>
+
+      <div className="text-[12px] text-[var(--fg)]/80 leading-snug">{m.bestFor}</div>
+
+      <div className="flex flex-col gap-1 border-t border-[var(--card-border)] pt-2">
+        {m.pros.map((p, i) => (
+          <div key={`p${i}`} className="flex items-start gap-1.5 text-[11px] text-[var(--fg)]/75 leading-snug">
+            <span className="text-lagoon mt-[1px]">+</span>
+            <span>{p}</span>
+          </div>
+        ))}
+        {m.cons.map((c, i) => (
+          <div key={`c${i}`} className="flex items-start gap-1.5 text-[11px] text-[var(--muted)] leading-snug">
+            <span className="text-[var(--fg)]/30 mt-[1px]">−</span>
+            <span>{c}</span>
+          </div>
+        ))}
+      </div>
+
+      {m.costPerShortTripUsd != null && (
+        <div className="text-[10px] text-[var(--muted)] tabular-nums border-t border-[var(--card-border)] pt-2">
+          ~${m.costPerShortTripUsd} per short trip
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function TransportComparison({ data }: { data: CompareTransportInput }) {
+  return (
+    <div className="my-4">
+      <div className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)] mb-2">
+        Getting around {data.destination}
+      </div>
+      <div className="rounded-xl border border-lagoon/30 bg-lagoon/5 p-3 mb-3 flex items-start gap-2">
+        <span className="text-lagoon text-sm mt-0.5">→</span>
+        <span className="text-[13px] text-[var(--fg)]/90 leading-snug">{data.recommendation}</span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 min-w-0">
+        {data.modes.map((m) => (
+          <ModeRow key={m.mode} mode={m} />
+        ))}
+      </div>
+    </div>
+  );
+}
