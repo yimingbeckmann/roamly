@@ -106,6 +106,12 @@ export const ItineraryDaySchema = z.object({
   dayNumber: z.number().int().min(1),
   date: z.string().optional().describe("e.g. 'Jun 10, Mon'"),
   theme: z.string().describe("Short day theme, e.g. 'Cultural intro' or 'Beach day'"),
+  vibeImageQuery: z
+    .string()
+    .optional()
+    .describe(
+      "Wikipedia-friendly query for a hero image that captures the day's vibe (e.g. 'Wat Pho Bangkok', 'Lisbon trams', 'Tokyo neon Shinjuku'). Falls back to theme + destination."
+    ),
   morning: ItineraryBlockSchema.optional(),
   afternoon: ItineraryBlockSchema.optional(),
   evening: ItineraryBlockSchema.optional(),
