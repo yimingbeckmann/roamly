@@ -1,5 +1,7 @@
 # Roamly
 
+> A [MingLLM](https://mingllm.com) project.
+
 AI travel planner that surfaces three real choices — best, cheapest, fastest — with the tradeoff in plain English. No 47-tab comparisons.
 
 **Live demo:** [mingllm.com/demo-roamly-will-move-to-real-site-soon-tesla_19-thatguybob](https://mingllm.com/demo-roamly-will-move-to-real-site-soon-tesla_19-thatguybob)
@@ -87,4 +89,4 @@ Pull requests welcome. For larger changes, open an issue first to discuss direct
 
 ## License
 
-Private demo, all rights reserved.
+Made by [MingLLM](https://mingllm.com). Private demo — all rights reserved.

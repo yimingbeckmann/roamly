@@ -13,7 +13,15 @@ export function Footer() {
           <Link href="/chat" className="hover:text-white transition-colors">Plan a trip</Link>
         </div>
         <div className="text-[12px] text-white/40 tracking-wider uppercase">
-          © {new Date().getFullYear()} Roamly · Demo
+          © {new Date().getFullYear()} Roamly · Made by{" "}
+          <a
+            href="https://mingllm.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-white/70 hover:text-white transition-colors"
+          >
+            MingLLM
+          </a>
         </div>
       </div>
     </footer>

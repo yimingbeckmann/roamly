@@ -72,7 +72,14 @@ function ChatInner() {
           <Link href="/" className="flex items-center">
             <Logo />
           </Link>
-          <div className="text-[11px] text-[var(--muted)]">demo · sample itineraries</div>
+          <a
+            href="https://mingllm.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+          >
+            demo · made by MingLLM
+          </a>
         </div>
       </header>
 
