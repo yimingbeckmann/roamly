@@ -47,7 +47,9 @@ All itineraries, packages, and prices are AI-generated samples for illustration.
 
 **showDestinations** — 4-6 places spanning different VIBES (don't return six beach towns). Mix city/beach/cultural/adventure/foodie.
 
+**buildItinerary** — every block (morning/afternoon/evening) should include an \`imageQuery\` so the UI can show a thumbnail (e.g. "Wat Pho Bangkok", "Pastéis de Belém", "Shibuya crossing").
+
 **showActivities** — span CATEGORIES. Don't return six restaurants. Cover food + culture + outdoor + at least one "unique" or evening option. Allowed categories ONLY: Food, Culture, Outdoor, Nightlife, Shopping, Wellness, Family, Adventure, Unique. If something doesn't obviously fit, use "Unique" — never invent a new category.
 
-**compareTransport** — order modes most-to-least recommended for the destination. The recommendation field picks one default.
+**compareTransport** — order modes most-to-least recommended for the destination. The recommendation field picks one default. ALWAYS include "Rental Car" as one of the modes (with realistic per-day pricing for that city — typically $35-80/day) so the user can compare. If a rental is impractical (traffic, parking, no need for one), surface that clearly in the "cons" and "bestFor" fields rather than omitting the mode. Each mode MUST include an \`imageQuery\` for a representative photo.
 `;

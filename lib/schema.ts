@@ -94,6 +94,10 @@ export const ItineraryBlockSchema = z.object({
   title: z.string(),
   description: z.string().describe("1-2 sentences"),
   durationHours: z.number().optional(),
+  imageQuery: z
+    .string()
+    .optional()
+    .describe("Wikipedia-friendly search query for a thumbnail image, e.g. 'Wat Pho Bangkok'"),
   tip: z.string().optional().describe("Optional traveler tip — 1 line"),
 });
 export type ItineraryBlock = z.infer<typeof ItineraryBlockSchema>;
@@ -124,6 +128,9 @@ export const TransportModeSchema = z.object({
   mode: z.enum(["Walking", "Public Transit", "Taxi", "Uber/Lyft", "Rental Car", "Bike Share", "Train", "Subway", "Tram", "Scooter"]),
   avgCostPerDayUsd: z.number().describe("Average daily spend in USD if you rely mainly on this mode"),
   costPerShortTripUsd: z.number().optional().describe("Typical cost for one 15-20 min trip"),
+  imageQuery: z
+    .string()
+    .describe("Wikipedia-friendly query for a hero image, e.g. 'BTS Skytrain Bangkok', 'Bangkok pink taxi', 'tuk tuk Bangkok', 'Bangkok rental car'"),
   pros: z.array(z.string()).min(1).max(3),
   cons: z.array(z.string()).min(1).max(3),
   bestFor: z.string().describe("One line: when to default to this"),
