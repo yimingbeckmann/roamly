@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { Package } from "@/lib/schema";
 import { useImage } from "./cards/useImage";
 import { RouteGlobe } from "./RouteGlobe";
@@ -42,6 +43,14 @@ function parseTripDate(timeStr: string, fallbackOffsetDays = 0): string {
   return date.toISOString().split("T")[0];
 }
 
+function hotelUrl(hotelName: string, destination: string, arrivalTime: string, nights: number): string {
+  const checkin = parseTripDate(arrivalTime, 8);
+  const checkoutDate = new Date(checkin);
+  checkoutDate.setDate(checkoutDate.getDate() + nights);
+  const checkout = checkoutDate.toISOString().split("T")[0];
+  return `https://www.booking.com/search.html?ss=${encodeURIComponent(hotelName + " " + destination)}&checkin=${checkin}&checkout=${checkout}`;
+}
+
 function carRentalUrl(destination: string, departureTime: string, nights: number): string {
   const pickup = parseTripDate(departureTime, 7);
   const dropoffDate = new Date(pickup);
@@ -49,8 +58,6 @@ function carRentalUrl(destination: string, departureTime: string, nights: number
   const dropoff = dropoffDate.toISOString().split("T")[0];
   return `https://www.kayak.com/cars/${encodeURIComponent(destination)}/${pickup}/${dropoff}`;
 }
-
-import { useEffect, useState } from "react";
 
 function useRating(query: string) {
   const [data, setData] = useState<{ rating: number | null; count: number | null }>({ rating: null, count: null });
@@ -133,7 +140,7 @@ export function PackageCard({ pkg }: { pkg: Package }) {
         <div>
           <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-1">Hotel</div>
           <a
-            href={`https://www.booking.com/search.html?ss=${encodeURIComponent(pkg.hotel.name + " " + pkg.destination)}`}
+            href={hotelUrl(pkg.hotel.name, pkg.destination, pkg.flight.arrivalTime, pkg.hotel.nights)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex gap-3 items-start group"
