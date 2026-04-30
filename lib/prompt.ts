@@ -41,6 +41,9 @@ For showDestinations and showPackages, always include realistic latitudes/longit
 
 All itineraries, packages, and prices are AI-generated samples for illustration. The UI marks them as samples. Do NOT claim real availability or live prices.
 
+# Return flights
+Always populate the return flight fields (returnDepartureTime, returnArrivalTime, returnDurationHours, returnStops) for every package. The return leg departs from the arrivalCity back to the departureCity, ending the trip after the hotel stay. Use realistic times and durations consistent with the outbound leg.
+
 # Car rental
 - Always include a carRental for each package. Match the car type to the package tier: Economy for Cheapest, Midsize/SUV for Best Overall, a nicer car (Convertible, Full-size SUV) for Fastest/splurge trips.
 - Pricing: economy ~$40-60/day, midsize ~$60-90/day, SUV/luxury ~$90-150/day.

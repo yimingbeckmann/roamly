@@ -22,6 +22,10 @@ export const PackageSchema = z.object({
     arrivalTime: z.string().describe("e.g. '2:20 PM, Jun 11'"),
     durationHours: z.number(),
     stops: z.number().int().min(0),
+    returnDepartureTime: z.string().optional().describe("Return leg departure, e.g. '6:00 PM, Jun 15'"),
+    returnArrivalTime: z.string().optional().describe("Return leg arrival, e.g. '10:30 AM, Jun 16'"),
+    returnDurationHours: z.number().optional(),
+    returnStops: z.number().int().min(0).optional(),
   }),
   hotel: z.object({
     name: z.string(),

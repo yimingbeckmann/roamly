@@ -71,6 +71,16 @@ function useRating(query: string) {
   return data;
 }
 
+function formatDuration(h: number) {
+  const hrs = Math.floor(h);
+  const mins = Math.round((h - hrs) * 60);
+  return `${hrs}h${mins > 0 ? ` ${mins}m` : ""}`;
+}
+
+function stopsText(n: number) {
+  return n === 0 ? "Nonstop" : `${n} stop${n > 1 ? "s" : ""}`;
+}
+
 export function PackageCard({ pkg }: { pkg: Package }) {
   const v = variantStyle[pkg.label];
   const hours = Math.floor(pkg.flight.durationHours);
@@ -121,19 +131,52 @@ export function PackageCard({ pkg }: { pkg: Package }) {
           rel="noopener noreferrer"
           className="block group"
         >
-          <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-1">Flight ↗</div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-sm font-medium group-hover:text-lagoon transition-colors">{pkg.flight.airline}</div>
+          <div className="flex items-center justify-between mb-2">
+            <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">Flight ↗</div>
             {pkg.flight.price && <div className="text-sm font-semibold tabular-nums">${pkg.flight.price.toLocaleString()}</div>}
           </div>
-          <div className="text-xs text-[var(--muted)] mt-0.5">
-            {pkg.flight.departureCity} → {pkg.flight.arrivalCity}
-          </div>
-          <div className="text-xs text-[var(--muted)] mt-1 flex gap-3">
-            <span>{hours}h {mins > 0 ? `${mins}m` : ""}</span>
+          <div className="text-sm font-medium group-hover:text-lagoon transition-colors mb-2">{pkg.flight.airline}</div>
+
+          {/* Outbound */}
+          <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
+            <span className="font-medium text-[var(--fg)]/80">{pkg.flight.departureCity}</span>
+            <span>→</span>
+            <span className="font-medium text-[var(--fg)]/80">{pkg.flight.arrivalCity}</span>
             <span>·</span>
-            <span>{stopsLabel}</span>
+            <span>{formatDuration(pkg.flight.durationHours)}</span>
+            <span>·</span>
+            <span>{stopsText(pkg.flight.stops)}</span>
           </div>
+          <div className="text-[11px] text-[var(--muted)]/70 mt-0.5">
+            {pkg.flight.departureTime} → {pkg.flight.arrivalTime}
+          </div>
+
+          {/* Return */}
+          {pkg.flight.returnDepartureTime && (
+            <>
+              <div className="border-t border-[var(--card-border)] my-2" />
+              <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
+                <span className="font-medium text-[var(--fg)]/80">{pkg.flight.arrivalCity}</span>
+                <span>→</span>
+                <span className="font-medium text-[var(--fg)]/80">{pkg.flight.departureCity}</span>
+                {pkg.flight.returnDurationHours != null && (
+                  <>
+                    <span>·</span>
+                    <span>{formatDuration(pkg.flight.returnDurationHours)}</span>
+                  </>
+                )}
+                {pkg.flight.returnStops != null && (
+                  <>
+                    <span>·</span>
+                    <span>{stopsText(pkg.flight.returnStops)}</span>
+                  </>
+                )}
+              </div>
+              <div className="text-[11px] text-[var(--muted)]/70 mt-0.5">
+                {pkg.flight.returnDepartureTime} → {pkg.flight.returnArrivalTime}
+              </div>
+            </>
+          )}
         </a>
 
         {/* Hotel */}

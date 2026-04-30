@@ -19,6 +19,10 @@ export const sampleHeroPackages: Package[] = [
       arrivalTime: "3:20 PM, Jun 11",
       durationHours: 11.5,
       stops: 0,
+      returnDepartureTime: "5:30 PM, Jun 16",
+      returnArrivalTime: "10:45 AM, Jun 16",
+      returnDurationHours: 10.25,
+      returnStops: 0,
     },
     hotel: {
       name: "Hotel Gracery Shinjuku",
@@ -53,6 +57,10 @@ export const sampleHeroPackages: Package[] = [
       arrivalTime: "6:50 AM, Jun 11",
       durationHours: 16,
       stops: 1,
+      returnDepartureTime: "9:15 AM, Jun 16",
+      returnArrivalTime: "8:40 AM, Jun 17",
+      returnDurationHours: 17.5,
+      returnStops: 1,
     },
     hotel: {
       name: "Hotel Mystays Asakusa",
@@ -87,6 +95,10 @@ export const sampleHeroPackages: Package[] = [
       arrivalTime: "5:25 PM, Jun 11",
       durationHours: 10.75,
       stops: 0,
+      returnDepartureTime: "11:00 AM, Jun 16",
+      returnArrivalTime: "6:15 AM, Jun 16",
+      returnDurationHours: 10.25,
+      returnStops: 0,
     },
     hotel: {
       name: "The Tokyo EDITION, Toranomon",
