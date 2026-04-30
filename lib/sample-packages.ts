@@ -27,6 +27,12 @@ export const sampleHeroPackages: Package[] = [
       pricePerNight: 145,
       neighborhood: "Shinjuku",
     },
+    carRental: {
+      company: "Toyota Rent a Car",
+      carType: "Midsize",
+      pricePerDay: 65,
+      totalCost: 325,
+    },
     tradeoff: "Nonstop on ANA + central Shinjuku hotel. Best balance of price, time, and location.",
   },
   {
@@ -55,6 +61,12 @@ export const sampleHeroPackages: Package[] = [
       pricePerNight: 78,
       neighborhood: "Asakusa",
     },
+    carRental: {
+      company: "Budget",
+      carType: "Economy",
+      pricePerDay: 42,
+      totalCost: 210,
+    },
     tradeoff: "Saves $310 with a Seoul layover and a quieter Asakusa neighborhood — slower but the cheapest real option.",
   },
   {
@@ -82,6 +94,12 @@ export const sampleHeroPackages: Package[] = [
       nights: 5,
       pricePerNight: 215,
       neighborhood: "Toranomon",
+    },
+    carRental: {
+      company: "Hertz",
+      carType: "Full-size SUV",
+      pricePerDay: 110,
+      totalCost: 550,
     },
     tradeoff: "Quickest flight + a 5-star hotel two stops from Ginza. You pay $310 more for the time and comfort.",
   },

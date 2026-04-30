@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { Package } from "@/lib/schema";
+import { useImage } from "./cards/useImage";
 import { RouteGlobe } from "./RouteGlobe";
 
 const variantStyle: Record<
@@ -50,22 +50,7 @@ function carRentalUrl(destination: string, departureTime: string, nights: number
   return `https://www.kayak.com/cars/${encodeURIComponent(destination)}/${pickup}/${dropoff}`;
 }
 
-const imageCache: Record<string, string | null> = {};
-const imagePromises: Record<string, Promise<string | null>> = {};
-
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-
-function fetchImage(query: string, type: string): Promise<string | null> {
-  const cacheKey = `${type}:${query}`;
-  if (cacheKey in imageCache) return Promise.resolve(imageCache[cacheKey]);
-  if (!imagePromises[cacheKey]) {
-    imagePromises[cacheKey] = fetch(`${BASE_PATH}/api/images?query=${encodeURIComponent(query)}&type=${type}`)
-      .then((r) => r.json())
-      .then((d) => { imageCache[cacheKey] = d.url ?? null; return imageCache[cacheKey]; })
-      .catch(() => { imageCache[cacheKey] = null; return null; });
-  }
-  return imagePromises[cacheKey];
-}
+import { useEffect, useState } from "react";
 
 function useRating(query: string) {
   const [data, setData] = useState<{ rating: number | null; count: number | null }>({ rating: null, count: null });
@@ -77,15 +62,6 @@ function useRating(query: string) {
       .catch(() => null);
   }, [query]);
   return data;
-}
-
-function useImage(query: string, type: "destination" | "hotel" | "hotel-banner" = "destination") {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    if (!query) return;
-    fetchImage(query, type).then(setUrl);
-  }, [query, type]);
-  return url;
 }
 
 export function PackageCard({ pkg }: { pkg: Package }) {
@@ -157,7 +133,7 @@ export function PackageCard({ pkg }: { pkg: Package }) {
         <div>
           <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-1">Hotel</div>
           <a
-            href={`https://www.google.com/search?q=${encodeURIComponent(pkg.hotel.name + " " + pkg.destination)}`}
+            href={`https://www.booking.com/search.html?ss=${encodeURIComponent(pkg.hotel.name + " " + pkg.destination)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex gap-3 items-start group"
@@ -220,7 +196,7 @@ export function PackageCard({ pkg }: { pkg: Package }) {
           {pkg.tradeoff}
         </div>
 
-        <div className="text-[10px] text-[var(--muted)]/70 mt-auto">Sample itinerary — prices illustrative</div>
+        <div className="text-[10px] text-[var(--muted)]/70 mt-auto">AI-estimated prices — verify before booking</div>
       </div>
     </div>
   );

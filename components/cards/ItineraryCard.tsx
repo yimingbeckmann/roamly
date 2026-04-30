@@ -103,7 +103,7 @@ export function ItineraryView({ data }: { data: BuildItineraryInput }) {
         ))}
       </div>
       <div className="text-[10px] text-[var(--muted)]/70 mt-4 text-center">
-        Sample itinerary · Adjust by asking "swap day 2" or "add a beach day"
+        Adjust by asking "swap day 2" or "add a beach day"
       </div>
     </div>
   );
