@@ -28,6 +28,28 @@ const variantStyle: Record<
   },
 };
 
+function parseTripDate(timeStr: string, fallbackOffsetDays = 0): string {
+  // Format: "8:45 AM, Jun 10" or "2:20 PM, Jun 11"
+  const match = timeStr?.match(/([A-Za-z]{3})\s+(\d{1,2})/);
+  if (!match) {
+    const d = new Date(Date.now() + fallbackOffsetDays * 86400000);
+    return d.toISOString().split("T")[0];
+  }
+  const [, month, day] = match;
+  const year = new Date().getFullYear();
+  const date = new Date(`${month} ${day}, ${year}`);
+  if (date < new Date()) date.setFullYear(year + 1);
+  return date.toISOString().split("T")[0];
+}
+
+function carRentalUrl(destination: string, departureTime: string, nights: number): string {
+  const pickup = parseTripDate(departureTime, 7);
+  const dropoffDate = new Date(pickup);
+  dropoffDate.setDate(dropoffDate.getDate() + nights);
+  const dropoff = dropoffDate.toISOString().split("T")[0];
+  return `https://www.kayak.com/cars/${encodeURIComponent(destination)}/${pickup}/${dropoff}`;
+}
+
 const imageCache: Record<string, string | null> = {};
 const imagePromises: Record<string, Promise<string | null>> = {};
 
@@ -158,7 +180,7 @@ export function PackageCard({ pkg }: { pkg: Package }) {
         {/* Car Rental */}
         {pkg.carRental && (
           <a
-            href={`https://www.google.com/travel/cars?q=car+rental+${encodeURIComponent(pkg.destination)}`}
+            href={carRentalUrl(pkg.destination, pkg.flight.departureTime, pkg.hotel.nights)}
             target="_blank"
             rel="noopener noreferrer"
             className="block group"
