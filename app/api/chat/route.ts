@@ -6,8 +6,10 @@ import {
   ShowActivitiesSchema,
   BuildItinerarySchema,
   CompareTransportSchema,
+  LiveResearchSchema,
 } from "@/lib/schema";
 import { SYSTEM_PROMPT } from "@/lib/prompt";
+import { liveResearch } from "@/lib/research";
 
 export const maxDuration = 60;
 
@@ -69,8 +71,14 @@ export async function POST(req: Request) {
           modes: args.modes.map((m) => m.mode),
         }),
       }),
+      liveResearch: tool({
+        description:
+          "Look up CURRENT prices, weather, schedules, or other live travel info via Google Search (Gemini grounded). Use when the user asks about real-time data: 'what's the actual price', 'current weather', 'live availability', 'is it open', 'real flight prices'. NOT for general planning — only when the user explicitly wants current real-world data.",
+        parameters: LiveResearchSchema,
+        execute: async ({ question, context }) => liveResearch(question, context),
+      }),
     },
-    maxSteps: 2,
+    maxSteps: 3,
   });
 
   return result.toDataStreamResponse({

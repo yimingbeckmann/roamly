@@ -11,12 +11,14 @@ import { DestinationGrid } from "./cards/DestinationCard";
 import { ActivityGrid } from "./cards/ActivityCard";
 import { ItineraryView } from "./cards/ItineraryCard";
 import { TransportComparison } from "./cards/TransportCard";
+import { LiveSearchCard } from "./cards/LiveSearchCard";
 import type {
   ShowPackagesInput,
   ShowDestinationsInput,
   ShowActivitiesInput,
   BuildItineraryInput,
   CompareTransportInput,
+  LiveResearchResult,
   Destination,
   Activity,
 } from "@/lib/schema";
@@ -26,6 +28,7 @@ const EXAMPLES = [
   "Tokyo June 10-15, $1200, prefer nonstop",
   "What can I do in Lisbon for 4 days?",
   "Best way to get around Bangkok",
+  "What are real flight prices SFO to Tokyo June 10?",
 ];
 
 function ChatInner() {
@@ -153,6 +156,19 @@ function ChatInner() {
                           return <TransportComparison key={idx} data={a as CompareTransportInput} />;
                         }
                         return <ToolPlaceholder key={idx} label="Comparing transport…" />;
+                      }
+
+                      if (inv.toolName === "liveResearch") {
+                        if (inv.state === "result" && inv.result) {
+                          return <LiveSearchCard key={idx} data={inv.result as LiveResearchResult} />;
+                        }
+                        const q = (args as { question?: string } | undefined)?.question;
+                        return (
+                          <ToolPlaceholder
+                            key={idx}
+                            label={q ? `Searching live: ${q}…` : "Searching live…"}
+                          />
+                        );
                       }
 
                       return null;

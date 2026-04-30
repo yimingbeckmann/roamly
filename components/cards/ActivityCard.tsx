@@ -26,11 +26,17 @@ export function ActivityCard({ activity: a, destination, onAdd }: Props) {
   const v = categoryStyle[a.category];
   const hours = a.durationHours;
   const durLabel = hours < 1 ? `${Math.round(hours * 60)}m` : hours < 4 ? `${hours}h` : `Half day`;
+  const searchHref = `https://www.google.com/search?q=${encodeURIComponent(`${a.name} ${destination}`)}`;
 
   return (
-    <button
+    <div
       onClick={() => onAdd(a)}
-      className="group relative text-left rounded-2xl border border-[var(--card-border)] bg-[var(--card)] overflow-hidden transition hover:translate-y-[-2px] hover:border-lagoon/50 flex flex-col"
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") onAdd(a);
+      }}
+      className="group relative text-left rounded-2xl border border-[var(--card-border)] bg-[var(--card)] overflow-hidden transition hover:translate-y-[-2px] hover:border-lagoon/50 flex flex-col cursor-pointer"
     >
       <div className="relative w-full h-32 bg-[var(--card-border)] shrink-0">
         {img ? (
@@ -60,10 +66,19 @@ export function ActivityCard({ activity: a, destination, onAdd }: Props) {
           <span>{a.costTier}</span>
           <span>·</span>
           <span>{a.bestTimeOfDay}</span>
-          <span className="ml-auto text-lagoon group-hover:translate-x-0.5 transition-transform">+ Add</span>
+          <a
+            href={searchHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="ml-auto text-[var(--muted)] hover:text-lagoon transition-colors"
+          >
+            ↗
+          </a>
+          <span className="text-lagoon group-hover:translate-x-0.5 transition-transform">+ Add</span>
         </div>
       </div>
-    </button>
+    </div>
   );
 }
 

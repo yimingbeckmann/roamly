@@ -16,9 +16,18 @@ const MODE_ICON: Record<TransportMode["mode"], string> = {
   Scooter: "🛴",
 };
 
+const MODE_BOOKING_QUERY: Partial<Record<TransportMode["mode"], (dest: string) => string>> = {
+  "Rental Car": (d) => `https://www.google.com/search?q=${encodeURIComponent(`car rental ${d}`)}`,
+  "Uber/Lyft": () => "https://m.uber.com/",
+  "Public Transit": (d) => `https://www.google.com/search?q=${encodeURIComponent(`public transit ${d} day pass`)}`,
+  "Bike Share": (d) => `https://www.google.com/search?q=${encodeURIComponent(`bike share ${d}`)}`,
+  Train: (d) => `https://www.google.com/search?q=${encodeURIComponent(`train ${d}`)}`,
+};
+
 function ModeRow({ mode: m, destination }: { mode: TransportMode; destination: string }) {
   const fallbackQuery = `${m.mode} ${destination}`;
   const img = useImage(m.imageQuery || fallbackQuery, "destination");
+  const bookingHref = MODE_BOOKING_QUERY[m.mode]?.(destination);
   return (
     <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] overflow-hidden flex flex-col hover:border-lagoon/40 transition-colors">
       <div className="relative w-full h-28 bg-[var(--card-border)] shrink-0">
@@ -58,9 +67,23 @@ function ModeRow({ mode: m, destination }: { mode: TransportMode; destination: s
           ))}
         </div>
 
-        {m.costPerShortTripUsd != null && (
-          <div className="text-[10px] text-[var(--muted)] tabular-nums border-t border-[var(--card-border)] pt-2">
-            ~${m.costPerShortTripUsd} per short trip
+        {(m.costPerShortTripUsd != null || bookingHref) && (
+          <div className="flex items-center justify-between text-[10px] text-[var(--muted)] tabular-nums border-t border-[var(--card-border)] pt-2">
+            {m.costPerShortTripUsd != null ? (
+              <span>~${m.costPerShortTripUsd} per short trip</span>
+            ) : (
+              <span />
+            )}
+            {bookingHref && (
+              <a
+                href={bookingHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-lagoon transition-colors"
+              >
+                Find ↗
+              </a>
+            )}
           </div>
         )}
       </div>

@@ -10,10 +10,16 @@ interface Props {
 
 export function DestinationCard({ destination: d, onPick }: Props) {
   const img = useImage(d.imageQuery, "destination");
+  const flightsHref = `https://www.google.com/travel/flights?q=flights+to+${encodeURIComponent(d.name)}`;
   return (
-    <button
+    <div
       onClick={() => onPick(d)}
-      className="group relative text-left rounded-2xl border border-[var(--card-border)] bg-[var(--card)] overflow-hidden transition hover:translate-y-[-2px] hover:border-lagoon/50 hover:shadow-xl hover:shadow-black/30 flex flex-col"
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") onPick(d);
+      }}
+      className="group relative text-left rounded-2xl border border-[var(--card-border)] bg-[var(--card)] overflow-hidden transition hover:translate-y-[-2px] hover:border-lagoon/50 hover:shadow-xl hover:shadow-black/30 flex flex-col cursor-pointer"
     >
       <div className="relative w-full h-40 bg-[var(--card-border)] shrink-0">
         {img ? (
@@ -55,10 +61,19 @@ export function DestinationCard({ destination: d, onPick }: Props) {
 
         <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.12em] text-[var(--muted)] border-t border-[var(--card-border)] pt-3">
           <span>Best: {d.bestMonths}</span>
-          <span className="text-lagoon group-hover:translate-x-0.5 transition-transform">Pick →</span>
+          <a
+            href={flightsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="text-[var(--muted)] hover:text-lagoon transition-colors"
+          >
+            Flights ↗
+          </a>
         </div>
+        <div className="text-[10px] text-lagoon group-hover:translate-x-0.5 transition-transform text-right -mt-2">Pick →</div>
       </div>
-    </button>
+    </div>
   );
 }
 

@@ -149,3 +149,29 @@ export const CompareTransportSchema = z.object({
   recommendation: z.string().describe("1-line: which mode to default to and why"),
 });
 export type CompareTransportInput = z.infer<typeof CompareTransportSchema>;
+
+// =============================================================
+// liveResearch — Gemini-with-search for current/real-time info
+// =============================================================
+
+export const LiveResearchSchema = z.object({
+  question: z
+    .string()
+    .describe(
+      "Specific question to research live via Google Search, e.g. 'Current SFO to Tokyo flight prices for June 2026' or 'Best month to visit Iceland 2026 weather'"
+    ),
+  context: z.string().optional().describe("Optional context from the conversation to scope the search"),
+});
+export type LiveResearchInput = z.infer<typeof LiveResearchSchema>;
+
+export const LiveResearchResultSchema = z.object({
+  question: z.string(),
+  answer: z.string(),
+  sources: z.array(
+    z.object({
+      title: z.string().optional(),
+      url: z.string(),
+    })
+  ),
+});
+export type LiveResearchResult = z.infer<typeof LiveResearchResultSchema>;
