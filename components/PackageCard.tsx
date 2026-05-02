@@ -59,11 +59,13 @@ function carRentalUrl(destination: string, departureTime: string, nights: number
   return `https://www.kayak.com/cars/${encodeURIComponent(destination)}/${pickup}/${dropoff}`;
 }
 
+const RATING_BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 function useRating(query: string) {
   const [data, setData] = useState<{ rating: number | null; count: number | null }>({ rating: null, count: null });
   useEffect(() => {
     if (!query) return;
-    fetch(`/api/rating?query=${encodeURIComponent(query)}`)
+    fetch(`${RATING_BASE_PATH}/api/rating?query=${encodeURIComponent(query)}`)
       .then((r) => r.json())
       .then((d) => setData({ rating: d.rating ?? null, count: d.count ?? null }))
       .catch(() => null);
