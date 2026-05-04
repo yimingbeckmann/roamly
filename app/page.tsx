@@ -1,5 +1,6 @@
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/landing/Hero";
+import { Preview } from "@/components/landing/Preview";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Features } from "@/components/landing/Features";
 import { Examples } from "@/components/landing/Examples";
@@ -13,6 +14,7 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
+        <Preview />
         <HowItWorks />
         <Features />
         <Examples />

@@ -9,10 +9,21 @@ export function Hero() {
     <section className="relative h-screen overflow-hidden bg-gray-50">
       <VideoBg src={HERO_VIDEO} lazy={false} overlayClassName="bg-transparent" />
 
-      <div className="relative z-10 h-full flex flex-col">
-        <div className="flex-1 flex items-center justify-center px-6 md:px-12 lg:px-16">
-          <div className="text-center -mt-32 md:-mt-56 lg:-mt-72">
-            <div className="text-sm font-semibold text-gray-600 tracking-[0.18em] uppercase mb-5">
+      <div className="relative z-10 h-full flex flex-col hero-fade">
+        <div className="flex-1 flex items-center justify-center px-6 md:px-12 lg:px-16 pt-20">
+          <div className="text-center md:-mt-24 lg:-mt-32">
+            <div
+              className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.22em] uppercase mb-5 px-3 py-1.5 rounded-full"
+              style={{
+                background: "rgba(239, 159, 39, 0.12)",
+                color: "#d97706",
+                boxShadow: "inset 0 0 0 1px rgba(239, 159, 39, 0.3)",
+              }}
+            >
+              <span
+                className="size-1.5 rounded-full"
+                style={{ background: "#ef9f27", boxShadow: "0 0 8px #ef9f27" }}
+              />
               AI Travel Planner
             </div>
 
@@ -46,6 +57,15 @@ export function Hero() {
               </Link>
             </div>
           </div>
+        </div>
+
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 hero-scroll-hint">
+          <span className="text-[10px] uppercase tracking-[0.3em] text-gray-700/70 font-semibold">
+            Scroll
+          </span>
+          <span className="relative inline-block w-[18px] h-[28px] rounded-full border border-gray-700/50">
+            <span className="hero-scroll-dot" />
+          </span>
         </div>
       </div>
     </section>

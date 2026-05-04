@@ -33,7 +33,7 @@ const FAQS = [
 export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="relative py-32 md:py-40 px-6 md:px-12 lg:px-16 border-t border-white/5">
+    <section id="faq" className="relative py-32 md:py-40 px-6 md:px-12 lg:px-16 section-divider">
       <div className="max-w-3xl mx-auto">
         <div className="mb-14">
           <ScrollFade y={12} duration={0.6}>
@@ -60,8 +60,8 @@ export function FAQ() {
                   <div className="flex items-start justify-between gap-6">
                     <div className="text-base md:text-lg font-normal tracking-tight pt-0.5">{f.q}</div>
                     <div
-                      className={`text-white/55 text-xl leading-none mt-1 transition-transform ${
-                        isOpen ? "rotate-45" : ""
+                      className={`text-xl leading-none mt-1 transition-all ${
+                        isOpen ? "rotate-45 text-sunset" : "text-white/55"
                       }`}
                       aria-hidden
                     >

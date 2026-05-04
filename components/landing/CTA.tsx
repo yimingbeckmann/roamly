@@ -5,7 +5,7 @@ import { ScrollFade } from "@/components/scroll";
 
 export function CTA() {
   return (
-    <section className="relative py-32 md:py-40 px-6 md:px-12 lg:px-16 border-t border-white/5">
+    <section className="relative py-32 md:py-40 px-6 md:px-12 lg:px-16 section-divider">
       <div className="max-w-5xl mx-auto">
         <ScrollFade y={36} duration={1}>
           <div className="relative rounded-3xl overflow-hidden border border-white/15 min-h-[400px] md:min-h-[480px] flex items-center justify-center text-center">
@@ -28,9 +28,10 @@ export function CTA() {
                 </Link>
                 <Link
                   href="#examples"
-                  className="liquid-glass border border-white/20 px-8 py-3 rounded-lg text-sm font-medium text-white hover:bg-white hover:text-black transition-colors"
+                  className="group liquid-glass border border-white/20 px-8 py-3 rounded-lg text-sm font-medium text-white hover:border-sunset/60 hover:bg-white/[0.06] transition-all duration-300 inline-flex items-center gap-2 hover:shadow-[0_0_30px_-8px_var(--sunset)]"
                 >
                   Browse examples
+                  <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                 </Link>
               </div>
             </div>

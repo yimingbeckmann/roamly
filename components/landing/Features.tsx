@@ -62,7 +62,7 @@ const FEATURES = [
 
 export function Features() {
   return (
-    <section id="features" className="relative py-32 md:py-40 px-6 md:px-12 lg:px-16 border-t border-white/5">
+    <section id="features" className="relative py-32 md:py-40 px-6 md:px-12 lg:px-16 section-divider">
       <div className="max-w-6xl mx-auto">
         <div className="max-w-2xl mb-16">
           <ScrollFade y={12} duration={0.6}>
@@ -77,16 +77,38 @@ export function Features() {
         </div>
 
         <ScrollStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4" stagger={0.08}>
-          {FEATURES.map((f) => (
-            <div
-              key={f.title}
-              className="liquid-glass rounded-2xl p-7 h-full hover:bg-white/[0.02] transition-colors"
-            >
-              <div className="text-seafoam mb-5">{f.icon}</div>
-              <div className="text-base md:text-lg font-normal tracking-tight mb-2">{f.title}</div>
-              <div className="text-[13px] text-white/65 leading-relaxed">{f.body}</div>
-            </div>
-          ))}
+          {FEATURES.map((f, i) => {
+            const tones = [
+              { color: "#ef9f27", bg: "rgba(239, 159, 39, 0.12)", ring: "rgba(239, 159, 39, 0.3)", glow: "rgba(239, 159, 39, 0.35)" },
+              { color: "#f47560", bg: "rgba(244, 117, 96, 0.12)", ring: "rgba(244, 117, 96, 0.3)", glow: "rgba(244, 117, 96, 0.35)" },
+              { color: "#7c6ce0", bg: "rgba(124, 108, 224, 0.14)", ring: "rgba(124, 108, 224, 0.3)", glow: "rgba(124, 108, 224, 0.4)" },
+            ];
+            const t = tones[i % tones.length];
+            return (
+              <div
+                key={f.title}
+                className="feature-card relative rounded-2xl p-7 h-full overflow-hidden"
+                style={
+                  {
+                    background: "linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.005) 100%)",
+                    border: "1px solid rgba(255,255,255,0.06)",
+                    backdropFilter: "blur(8px)",
+                    "--accent-soft": t.ring,
+                    "--accent-glow": t.glow,
+                  } as React.CSSProperties
+                }
+              >
+                <div
+                  className="feature-icon inline-flex items-center justify-center w-11 h-11 rounded-xl mb-5"
+                  style={{ background: t.bg, color: t.color, boxShadow: `inset 0 0 0 1px ${t.ring}` }}
+                >
+                  {f.icon}
+                </div>
+                <div className="text-base md:text-lg font-normal tracking-tight mb-2">{f.title}</div>
+                <div className="text-[13px] text-white/65 leading-relaxed">{f.body}</div>
+              </div>
+            );
+          })}
         </ScrollStagger>
       </div>
     </section>
